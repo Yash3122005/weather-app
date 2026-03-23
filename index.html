@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SKYE — Weather</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- Full-screen canvas for weather particles -->
+  <canvas id="weatherCanvas"></canvas>
+  <!-- Lightning flash (thunderstorm) -->
+  <div class="lightning-overlay" id="lightningOverlay"></div>
+
+  <button class="theme-btn" id="themeBtn">🌙</button>
+
+  <main class="app">
+
+    <header class="hdr">
+      <div class="logo-row">
+        <span class="logo">SKYE</span>
+        <div class="logo-pip"></div>
+      </div>
+      <p class="tagline">Atmospheric Intelligence</p>
+    </header>
+
+    <!-- Search -->
+    <div class="search-wrap">
+      <div class="search-box">
+        <span class="si">⌕</span>
+        <input type="text" id="cityInput" placeholder="Search any city..." autocomplete="off"/>
+        <button id="searchBtn">Go</button>
+      </div>
+      <button class="loc-btn" id="locationBtn">📍 My Location</button>
+    </div>
+
+    <p class="error-msg" id="errorMsg"></p>
+
+    <div class="loader" id="loader">
+      <div class="ring"></div>
+      <span>Reading the atmosphere...</span>
+    </div>
+
+    <div class="weather-content" id="weatherContent">
+
+      <!-- HERO -->
+      <div class="hero-card glass">
+        <div class="hero-left">
+          <h2 class="city-name" id="cityName">--</h2>
+          <p class="country-tag" id="countryName">--</p>
+          <p class="date-str" id="dateStr">--</p>
+          <div class="temp-block">
+            <span class="big-temp" id="bigTemp">--</span>
+            <sup class="deg-sym">°C</sup>
+          </div>
+          <p class="cond-label" id="condLabel">--</p>
+          <p class="feels">Feels like <strong id="feelsLike">--</strong>°C</p>
+          <div class="hilo-row">
+            <span class="hi-chip">↑ <span id="hiTemp">--</span>°</span>
+            <span class="lo-chip">↓ <span id="loTemp">--</span>°</span>
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="icon-glow-wrap">
+            <div class="icon-ring"></div>
+            <img class="w-icon" id="weatherIcon" src="" alt=""/>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATS TRIO -->
+      <div class="stats-trio">
+
+        <!-- Humidity Gauge -->
+        <div class="stat-card glass">
+          <h3 class="sc-title">Humidity</h3>
+          <div class="gauge-wrap">
+            <svg class="gauge-svg" viewBox="0 0 120 120">
+              <circle class="g-track" cx="60" cy="60" r="46"/>
+              <circle class="g-fill" id="humGaugeFill" cx="60" cy="60" r="46"
+                stroke-dasharray="289" stroke-dashoffset="289"/>
+            </svg>
+            <div class="gauge-center">
+              <span class="g-num" id="humNum">0</span>
+              <span class="g-pct">%</span>
+            </div>
+          </div>
+          <p class="sc-status" id="humStatus">--</p>
+          <div class="drops-container" id="dropsContainer"></div>
+        </div>
+
+        <!-- Wind Compass -->
+        <div class="stat-card glass">
+          <h3 class="sc-title">Wind</h3>
+          <div class="compass-outer">
+            <div class="compass-rose">
+              <span class="cl n">N</span>
+              <span class="cl e">E</span>
+              <span class="cl s">S</span>
+              <span class="cl w">W</span>
+              <div class="needle-wrap" id="needleWrap">
+                <div class="needle-tip"></div>
+                <div class="needle-tail"></div>
+              </div>
+              <div class="compass-hub"></div>
+            </div>
+          </div>
+          <p class="wind-val"><span id="windSpd">--</span> <em>km/h</em></p>
+          <p class="sc-status" id="windDirLabel">--</p>
+          <div class="wind-lines" id="windLines"></div>
+        </div>
+
+        <!-- Pressure -->
+        <div class="stat-card glass">
+          <h3 class="sc-title">Pressure</h3>
+          <div class="pres-wrap">
+            <svg viewBox="0 0 120 70" class="pres-svg">
+              <path class="p-track" d="M 10 65 A 50 50 0 0 1 110 65"/>
+              <path class="p-fill" id="presFill" d="M 10 65 A 50 50 0 0 1 110 65"
+                stroke-dasharray="157" stroke-dashoffset="157"/>
+              <circle class="p-dot" id="presDot" cx="10" cy="65" r="7"/>
+            </svg>
+            <div class="pres-lbl-row">
+              <span>Low</span><span>Normal</span><span>High</span>
+            </div>
+          </div>
+          <p class="pres-val"><span id="presVal">--</span> hPa</p>
+          <p class="sc-status" id="presStatus">--</p>
+        </div>
+
+      </div>
+
+      <!-- MINI STATS -->
+      <div class="mini-row glass">
+        <div class="mini-item">
+          <span class="mi-icon">👁️</span>
+          <span class="mi-lbl">Visibility</span>
+          <span class="mi-val" id="vis">--</span>
+        </div>
+        <div class="mini-sep"></div>
+        <div class="mini-item">
+          <span class="mi-icon">💧</span>
+          <span class="mi-lbl">Dew Point</span>
+          <span class="mi-val" id="dew">--</span>
+        </div>
+        <div class="mini-sep"></div>
+        <div class="mini-item">
+          <span class="mi-icon">🌅</span>
+          <span class="mi-lbl">Sunrise</span>
+          <span class="mi-val" id="sunrise">--</span>
+        </div>
+        <div class="mini-sep"></div>
+        <div class="mini-item">
+          <span class="mi-icon">🌇</span>
+          <span class="mi-lbl">Sunset</span>
+          <span class="mi-val" id="sunset">--</span>
+        </div>
+      </div>
+
+      <!-- SUN ARC -->
+      <div class="sun-card glass">
+        <h3 class="sc-title">Daylight Arc</h3>
+        <div class="sun-arc-inner">
+          <svg viewBox="0 0 300 160" class="sun-svg">
+            <defs>
+              <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ff6b35"/>
+                <stop offset="50%" stop-color="#ffd93d"/>
+                <stop offset="100%" stop-color="#ff6b35"/>
+              </linearGradient>
+            </defs>
+            <!-- Track -->
+            <path class="sun-track" d="M 20 145 A 130 130 0 0 1 280 145"/>
+            <!-- Progress -->
+            <path class="sun-progress" id="sunProgress"
+              d="M 20 145 A 130 130 0 0 1 280 145"
+              stroke="url(#arcGrad)"
+              stroke-dasharray="408" stroke-dashoffset="408"/>
+            <!-- Sun orb -->
+            <circle class="sun-orb" id="sunOrb" cx="20" cy="145" r="11"/>
+            <!-- Glow -->
+            <circle class="sun-glow" id="sunGlow" cx="20" cy="145" r="20"/>
+          </svg>
+          <div class="sun-time-row">
+            <span id="sunriseLabel">--</span>
+            <span class="day-dur" id="dayDuration">-- hrs daylight</span>
+            <span id="sunsetLabel">--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- HOURLY -->
+      <div class="section-block">
+        <h2 class="section-hdr">Next 24 Hours</h2>
+        <div class="hourly-scroll" id="hourlyScroll"></div>
+      </div>
+
+      <!-- 5-DAY -->
+      <div class="section-block">
+        <h2 class="section-hdr">5-Day Forecast</h2>
+        <div class="daily-grid" id="dailyGrid"></div>
+      </div>
+
+    </div>
+
+    <footer class="foot">SKYE · Built with HTML, CSS & JavaScript · OpenWeather API</footer>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
